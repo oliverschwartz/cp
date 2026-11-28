@@ -1,47 +1,53 @@
 class Solution {
-    unordered_map<int, int> memo;
-    unordered_map<int,int> cnts; 
-
 public:
+
     int maximumLength(vector<int>& nums) {
+        unordered_map<int,int> cnts; 
         for (auto n : nums) 
         { 
             ++cnts[n]; 
         }
-        int best = 1;
-        for (const auto[k, _] : cnts)
+
+        int best = (cnts[1] > 1) ? (cnts[1] % 2 == 0 ? cnts[1] - 1 : cnts[1]) : 1;
+        unordered_set<int> visited; 
+        visited.insert(1);
+
+        for (const auto& [val, fq] : cnts)
         {
-            best = std::max(best, max_path_len(k));
+            if (visited.contains(val))
+            {
+                continue;
+            }
+
+            if (val > std::sqrt(1e9))
+            {
+                continue;
+            }
+
+            if (fq > 1)
+            {
+                int succ_cnt = 0; 
+                int next = val * val; 
+                auto it = cnts.find(next); 
+                while (it != cnts.end())
+                {
+                    visited.insert(next);
+                    ++succ_cnt; 
+
+                    if (it->second < 2 || next > std::sqrt(1e9))
+                    {
+                        break;
+                    }
+                    
+                    next = next * next; 
+                    it = cnts.find(next);
+                }
+
+                best = std::max(best, 2 * succ_cnt + 1);
+            }
         }
+
         return best;
     }
 
-    int max_path_len(int start)
-    {
-        if (start == 1)
-        {
-            const int fq = cnts.find(1)->second;
-            return fq % 2 == 0 ? fq - 1 : fq;
-        }
-        if (memo.find(start) != memo.end())
-        {
-            return memo[start];
-        }
-
-        int best = 1;
-        long long sq = start * static_cast<long long>(start);
-        if (sq > 1e9)
-        {
-            return best;
-        }
-
-        const bool sq_found = cnts.find(sq) != cnts.end();
-        const bool enough = cnts.find(start)->second > 1;
-        if (sq_found && enough)
-        {
-            best = std::max(3, 2 + max_path_len(start * start));
-        }
-        memo[start] = best;
-        return best;
-    }
 };
