@@ -8,8 +8,8 @@ public:
         }
 
         // dfs from k
-        vector<bool> reachable(n, false);
-        reachable[k] = true;
+        vector<bool> suspicious(n, false);
+        suspicious[k] = true;
         vector<int> stack { k };
         while (!stack.empty())
         {
@@ -17,30 +17,23 @@ public:
             stack.pop_back();
             for (int nbor : adj[top])
             {
-                if (!reachable[nbor])
+                if (!suspicious[nbor])
                 {
-                    reachable[nbor] = true;
+                    suspicious[nbor] = true;
                     stack.push_back(nbor);
                 }
             }
         }
 
-        vector<int> visited(n, false);
+        // Check for edges from non-suspicious to suspicious.
         for (int i = 0; i < n; ++i)
         {
-            if (reachable[i] || visited[i]) { continue; }
-
-            // dfs from nodes not in reachable set from k
-            vector<int> st { i };
-            while (!st.empty())
+            if (!suspicious[i])
             {
-                const int top = st.back(); 
-                st.pop_back();
-                for (int nbor : adj[top])
+                for (int nbor : adj[i])
                 {
-                    if (reachable[nbor])
+                    if (suspicious[nbor])
                     {
-                        // cannot remove any nodes from graph
                         vector<int> ret;
                         ret.reserve(n);
                         for (int i = 0; i < n; ++i)
@@ -49,20 +42,15 @@ public:
                         }
                         return ret;
                     }
-                    else if (!visited[nbor])
-                    {
-                        visited[nbor] = true;
-                        st.push_back(nbor);
-                    }
                 }
             }
         }
-
+                        
         vector<int> ret;
         ret.reserve(n);
         for (int i = 0; i < n; ++i)
         {
-            if (!reachable[i])
+            if (!suspicious[i])
             {
                 ret.push_back(i);
             }
